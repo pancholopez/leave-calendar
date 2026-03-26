@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave Schedule · 2026</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* Surface */
+      --bg:           #f0ede8;
+      --surface:      #ffffff;
+      --border:       #e5e0d8;
+
+      /* Text */
+      --text-hi:      #1c1917;
+      --text-md:      #6b7280;
+      --text-lo:      #a8a29e;
+
+      /* Status — On Leave */
+      --leave-bg:     #fef2f2;
+      --leave-ring:   #dc2626;
+      --leave-num:    #b91c1c;
+      --leave-tag:    #7f1d1d;
+
+      /* Status — Available */
+      --avail-bg:     #fefce8;
+      --avail-ring:   #ca8a04;
+      --avail-num:    #92400e;
+      --avail-tag:    #78350f;
+
+      /* Status — Back in Office */
+      --back-bg:      #f0fdf4;
+      --back-ring:    #16a34a;
+      --back-num:     #15803d;
+      --back-tag:     #14532d;
+
+      /* Normal workday */
+      --norm-bg:      #f7f6f3;
+      --norm-num:     #57534e;
+
+      /* Spacing scale (8pt) */
+      --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;  --sp-4: 16px;
+      --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;  --sp-12: 48px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1917; --surface: #292524; --border: #3d3835;
+        --text-hi: #fafaf9; --text-md: #a8a29e; --text-lo: #57534e;
+        --leave-bg: #450a0a; --leave-num: #fca5a5; --leave-tag: #fecaca;
+        --avail-bg: #422006; --avail-num: #fcd34d; --avail-tag: #fde68a;
+        --back-bg:  #052e16; --back-num:  #4ade80; --back-tag:  #bbf7d0;
+        --norm-bg:  #1c1917; --norm-num:  #a8a29e;
+      }
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont,
+                   'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-hi);
+      padding: var(--sp-12) var(--sp-6) 72px;
+      min-height: 100vh;
+    }
+
+    /* ─────────── Header ─────────── */
+    .page-header {
+      text-align: center;
+      margin-bottom: var(--sp-8);
+    }
+
+    .eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-lo);
+      margin-bottom: var(--sp-2);
+    }
+
+    .main-title {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: var(--text-hi);
+    }
+
+    .sub-title {
+      margin-top: var(--sp-2);
+      font-size: 1rem;
+      color: var(--text-md);
+      font-weight: 400;
+    }
+
+    /* ─────────── Legend ─────────── */
+    .legend {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+      margin-bottom: var(--sp-8);
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-2);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 14px 5px 10px;
+    }
+
+    .chip-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ─────────── Month grid ─────────── */
+    .months-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: var(--sp-6);
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .month-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: var(--sp-6);
+      box-shadow:
+        0 1px 2px rgba(0,0,0,0.05),
+        0 4px 16px rgba(0,0,0,0.07);
+    }
+
+    .month-heading {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-hi);
+      margin-bottom: var(--sp-4);
+    }
+
+    .month-heading-year {
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--text-lo);
+      margin-left: 4px;
+    }
+
+    /* ─────────── Calendar ─────────── */
+    .cal {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: var(--sp-1);
+    }
+
+    .cal-head {
+      text-align: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-lo);
+      padding-bottom: var(--sp-2);
+    }
+
+    .cal-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 1 / 1;
+      min-height: 42px;
+      border-radius: 10px;
+      cursor: default;
+      transition: transform 0.12s ease;
+      position: relative;
+    }
+
+    .cal-cell:focus-visible {
+      outline: 2px solid var(--back-ring);
+      outline-offset: 2px;
+    }
+
+    .cal-cell:not(.empty):hover {
+      transform: scale(1.07);
+      z-index: 2;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cal-cell { transition: none; animation: none !important; }
+      .cal-cell:not(.empty):hover { transform: none; }
+    }
+
+    .cal-cell.empty    { background: transparent; }
+    .cal-cell.normal   { background: var(--norm-bg); }
+    .cal-cell.on-leave { background: var(--leave-bg); }
+    .cal-cell.avail    { background: var(--avail-bg); }
+    .cal-cell.back     {
+      background: var(--back-bg);
+      box-shadow: 0 0 0 2.5px var(--back-ring);
+      animation: back-pulse 2.4s ease 0.8s 3;
+    }
+
+    @keyframes back-pulse {
+      0%, 100% { box-shadow: 0 0 0 2.5px var(--back-ring); }
+      50%       {
+        box-shadow: 0 0 0 4px var(--back-ring),
+                    0 0 14px 3px rgba(22, 163, 74, 0.25);
+      }
+    }
+
+    .cell-num {
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .cal-cell.normal   .cell-num { color: var(--norm-num); }
+    .cal-cell.on-leave .cell-num { color: var(--leave-num); font-weight: 700; }
+    .cal-cell.avail    .cell-num { color: var(--avail-num); font-weight: 700; }
+    .cal-cell.back     .cell-num { color: var(--back-num);  font-weight: 800; font-size: 0.92rem; }
+
+    .cell-tag {
+      font-size: 0.46rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-top: 3px;
+      line-height: 1;
+    }
+
+    .cal-cell.on-leave .cell-tag { color: var(--leave-tag); }
+    .cal-cell.avail    .cell-tag { color: var(--avail-tag); }
+    .cal-cell.back     .cell-tag { color: var(--back-tag);  }
+
+    /* ─────────── Month summary ─────────── */
+    .month-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: var(--sp-4);
+      padding-top: var(--sp-4);
+      border-top: 1px solid var(--border);
+    }
+
+    .sum-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .sum-pill.leave { background: var(--leave-bg); color: var(--leave-tag); }
+    .sum-pill.avail { background: var(--avail-bg); color: var(--avail-tag); }
+    .sum-pill.back  { background: var(--back-bg);  color: var(--back-tag);  }
+
+    /* ─────────── Footer ─────────── */
+    .page-footer {
+      text-align: center;
+      margin-top: 56px;
+      font-size: 0.75rem;
+      color: var(--text-lo);
+    }
+
+    /* ─────────── Responsive ─────────── */
+    @media (max-width: 640px) {
+      body { padding: var(--sp-8) var(--sp-4) 56px; }
+      .months-row { grid-template-columns: 1fr; }
+    }
+
+    /* ─────────── Print ─────────── */
+    @media print {
+      body {
+        background: #fff;
+        padding: 16px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .month-card  { box-shadow: none; border: 1px solid #e5e5e5; break-inside: avoid; }
+      .months-row  { grid-template-columns: repeat(3, 1fr); }
+      .page-footer { margin-top: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="page-header" role="banner">
+    <p class="eyebrow">Team Availability</p>
+    <h1 class="main-title">Leave Schedule</h1>
+    <p class="sub-title">March &ndash; May 2026 &nbsp;&middot;&nbsp; Workdays only</p>
+  </header>
+
+  <nav class="legend" aria-label="Status legend">
+    <div class="legend-chip">
+      <span class="chip-dot" style="background:#dc2626" aria-hidden="true"></span>
+      On Leave
+    </div>
+    <div class="legend-chip">
+      <span class="chip-dot" style="background:#ca8a04" aria-hidden="true"></span>
+      Available (normal hours)
+    </div>
+    <div class="legend-chip">
+      <span class="chip-dot" style="background:#16a34a" aria-hidden="true"></span>
+      Back in Office
+    </div>
+    <div class="legend-chip">
+      <span class="chip-dot" style="background:#d6d3d1" aria-hidden="true"></span>
+      Normal
+    </div>
+  </nav>
+
+  <main class="months-row" id="cal-root" role="main"></main>
+
+  <footer class="page-footer">
+    Workdays only &middot; Weekends excluded &middot; Generated March 2026
+  </footer>
+
+  <script>
+    /* ── Status constants ── */
+    const LEAVE  = 'on-leave';
+    const AVAIL  = 'avail';
+    const BACK   = 'back';
+    const NORMAL = 'normal';
+
+    /* ── Schedule ranges (inclusive, ISO dates) ── */
+    const RANGES = [
+      { from: '2026-03-30', to: '2026-04-06', s: LEAVE },
+      { from: '2026-04-07', to: '2026-04-10', s: AVAIL },
+      { from: '2026-04-13', to: '2026-04-27', s: LEAVE },
+      { from: '2026-04-28', to: '2026-05-01', s: AVAIL },
+      { from: '2026-05-04', to: '2026-05-08', s: LEAVE },
+      { from: '2026-05-11', to: '2026-05-11', s: BACK  },
+    ];
+
+    const TAGS = {
+      [LEAVE]: 'Leave',
+      [AVAIL]: 'Avail.',
+      [BACK]:  'Back 🎉',
+    };
+
+    const ARIA_LABELS = {
+      [LEAVE]: 'On leave',
+      [AVAIL]: 'Available (limited)',
+      [BACK]:  'Back in office',
+      [NORMAL]: '',
+    };
+
+    function iso(y, m, d) {
+      return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    }
+
+    function getStatus(isoDate) {
+      for (const r of RANGES) {
+        if (isoDate >= r.from && isoDate <= r.to) return r.s;
+      }
+      return NORMAL;
+    }
+
+    function buildMonth(year, month) {
+      const firstDow = new Date(year, month - 1, 1).getDay(); // 0=Sun
+      const lastDay  = new Date(year, month, 0).getDate();
+
+      // Leading empty cells (Mon-based):
+      // Mon=1→0, Tue=2→1, Wed=3→2, Thu=4→3, Fri=5→4, Sat=6→0, Sun=0→0
+      const leading = (firstDow >= 1 && firstDow <= 5) ? firstDow - 1 : 0;
+
+      const cells = [];
+      for (let i = 0; i < leading; i++) cells.push(null);
+
+      let nLeave = 0, nAvail = 0, hasBack = false;
+
+      for (let d = 1; d <= lastDay; d++) {
+        const dow = new Date(year, month - 1, d).getDay();
+        if (dow === 0 || dow === 6) continue; // skip weekends
+
+        const s = getStatus(iso(year, month, d));
+        if (s === LEAVE) nLeave++;
+        if (s === AVAIL) nAvail++;
+        if (s === BACK)  hasBack = true;
+
+        cells.push({ d, s });
+      }
+
+      return { cells, nLeave, nAvail, hasBack };
+    }
+
+    /* ── Months to render ── */
+    const MONTHS = [
+      { y: 2026, m: 3, name: 'March' },
+      { y: 2026, m: 4, name: 'April' },
+      { y: 2026, m: 5, name: 'May'   },
+    ];
+
+    const DAY_ABBR = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    const root = document.getElementById('cal-root');
+
+    for (const { y, m, name } of MONTHS) {
+      const { cells, nLeave, nAvail, hasBack } = buildMonth(y, m);
+
+      /* Card */
+      const card = document.createElement('article');
+      card.className = 'month-card';
+      card.setAttribute('aria-label', `${name} ${y}`);
+
+      /* Heading */
+      const heading = document.createElement('h2');
+      heading.className = 'month-heading';
+      heading.innerHTML = `${name}<span class="month-heading-year">${y}</span>`;
+      card.appendChild(heading);
+
+      /* Grid */
+      const calEl = document.createElement('div');
+      calEl.className = 'cal';
+      calEl.setAttribute('role', 'grid');
+      calEl.setAttribute('aria-label', `${name} ${y} calendar`);
+
+      /* Day headers */
+      const headRow = document.createElement('div');
+      headRow.setAttribute('role', 'row');
+      for (const d of DAY_ABBR) {
+        const h = document.createElement('div');
+        h.className = 'cal-head';
+        h.setAttribute('role', 'columnheader');
+        h.textContent = d;
+        calEl.appendChild(h);
+      }
+
+      /* Day cells */
+      for (const cell of cells) {
+        const el = document.createElement('div');
+        el.setAttribute('role', 'gridcell');
+        if (!cell) {
+          el.className = 'cal-cell empty';
+          el.setAttribute('aria-hidden', 'true');
+        } else {
+          el.className = `cal-cell ${cell.s}`;
+          const label = ARIA_LABELS[cell.s];
+          if (label) el.setAttribute('aria-label', `${name} ${cell.d}, ${label}`);
+          else        el.setAttribute('aria-label', `${name} ${cell.d}`);
+
+          const num = document.createElement('span');
+          num.className = 'cell-num';
+          num.textContent = cell.d;
+          el.appendChild(num);
+
+          if (cell.s !== NORMAL) {
+            const tag = document.createElement('span');
+            tag.className = 'cell-tag';
+            tag.setAttribute('aria-hidden', 'true');
+            tag.textContent = TAGS[cell.s];
+            el.appendChild(tag);
+          }
+        }
+        calEl.appendChild(el);
+      }
+
+      card.appendChild(calEl);
+
+      /* Summary pills */
+      const footer = document.createElement('div');
+      footer.className = 'month-footer';
+      if (nLeave > 0) {
+        footer.insertAdjacentHTML('beforeend',
+          `<span class="sum-pill leave">${nLeave} day${nLeave > 1 ? 's' : ''} on leave</span>`);
+      }
+      if (nAvail > 0) {
+        footer.insertAdjacentHTML('beforeend',
+          `<span class="sum-pill avail">${nAvail} day${nAvail > 1 ? 's' : ''} available</span>`);
+      }
+      if (hasBack) {
+        footer.insertAdjacentHTML('beforeend',
+          `<span class="sum-pill back">↩&nbsp;Returns May 11</span>`);
+      }
+
+      card.appendChild(footer);
+      root.appendChild(card);
+    }
+  </script>
+</body>
+</html>
